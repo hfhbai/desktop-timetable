@@ -1,0 +1,24 @@
+# Rust / Tauri 构建产物
+src-tauri/target/
+src-tauri/gen/
+
+# Node 依赖与构建输出
+node_modules/
+dist/
+
+# 编辑器 / 系统文件
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+*.code-workspace
+
+# 凭证与密钥（如有）
+.env
+*.pem

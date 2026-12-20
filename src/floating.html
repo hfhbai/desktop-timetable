@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌面课表 · 悬浮窗</title>
+<style>
+  :root {
+    --bg: #ece5df; --app: #f7f2ee; --surface: #fdfaf6; --surface-soft: #f2ebe6;
+    --ink: #3a322f; --muted: #786963; --faint: #8f7f77;
+    --line: #e7dcd5; --line-strong: #d5c5bc;
+    --brand: #a8796e; --brand-dark: #6f524c; --brand-soft: #f2e6e1;
+    --sidebar: #6e5c57; --sidebar-text: #f7f1ed;
+    --amber: #a0846a; --amber-soft: #f0e7da;
+    --red: #a76d6d; --red-soft: #f5e6e4;
+    --blue: #7c8a94; --blue-soft: #e8ecef;
+    --radius-sm: 8px; --radius-md: 12px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+    font-size: 14px; color: var(--ink);
+    background: transparent; -webkit-font-smoothing: antialiased;
+    overflow: hidden; user-select: none;
+  }
+  .float {
+    display: flex; flex-direction: column; height: 100vh;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 20px 54px rgba(66,50,44,.2);
+  }
+  .float-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 13px; color: var(--sidebar-text);
+    background: var(--sidebar);
+    -webkit-app-region: drag; /* 可拖动窗口 */
+  }
+  .float-head .dot { width: 7px; height: 7px; border-radius: 50%; background: #d9b4a7; }
+  .float-head strong { font-size: 13px; font-weight: 600; }
+  .float-head .pill { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.12); color: #ead8cf; font-size: 11px; }
+  .float-head button {
+    -webkit-app-region: no-drag; border: 0; background: transparent; cursor: pointer;
+    width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: #e3cfc6;
+  }
+  .float-head button:hover { background: rgba(255,255,255,.1); }
+  .float-tabs { display: flex; gap: 16px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .float-tab { padding: 10px 0 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--faint); font-size: 13px; cursor: pointer; }
+  .float-tab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+  .float-body { flex: 1; overflow: auto; padding: 13px 14px; }
+  .next-box { padding: 13px; border-radius: 10px; background: var(--brand-soft); margin-bottom: 12px; }
+  .next-box .eyebrow { color: var(--brand); font-size: 11px; }
+  .next-box strong { display: block; margin-top: 6px; font-size: 16px; }
+  .next-box .meta { margin-top: 5px; color: var(--muted); font-size: 12px; }
+  .lesson { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 13px; }
+  .lesson time { width: 40px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .lesson strong { flex: 1; font-weight: 600; }
+  .lesson .pill { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-soft); color: var(--muted); }
+  .lesson .pill.now { background: var(--brand-soft); color: var(--brand-dark); }
+  .mini-week { display: grid; grid-template-columns: 34px repeat(5, 1fr); gap: 3px; font-size: 11px; text-align: center; }
+  .mini-week > div { min-height: 27px; display: grid; place-items: center; border-radius: 5px; padding: 2px; }
+  .mini-week .mw-head { color: var(--muted); background: var(--surface-soft); }
+  .mini-week .mw-course { color: var(--brand-dark); background: var(--brand-soft); }
+  .mini-week .mw-temp { color: var(--amber); background: var(--amber-soft); }
+  .empty { padding: 30px 10px; text-align: center; color: var(--faint); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="float">
+  <div class="float-head">
+    <span class="dot"></span><strong>桌面课表</strong>
+    <span class="pill">桌面显示</span>
+    <button id="close" aria-label="关闭悬浮窗" title="关闭悬浮窗">✕</button>
+  </div>
+  <div class="float-tabs">
+    <button class="float-tab active" data-view="today">今日视图</button>
+    <button class="float-tab" data-view="week">本周视图</button>
+  </div>
+  <div class="float-body" id="float-body"></div>
+</div>
+
+<script src="app-data.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  let appData = null;
+  let view = 'today';
+
+  // HTML 转义：防止课程数据中的特殊字符造成 XSS
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function localDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function periods() { return appData.slots.filter(s => s.kind === 'period'); }
+  function slotByPeriod(i) { return periods()[i]; }
+
+  async function render() {
+    const body = $('#float-body');
+    if (!appData) return;
+    if (view === 'today') {
+      renderToday(body);
+    } else {
+      renderWeek(body);
+    }
+  }
+
+  function renderToday(body) {
+    const todayStr = localDate(new Date());
+    const d = new Date();
+    const wd = d.getDay() === 0 ? 7 : d.getDay();
+    const scs = wd <= 5 ? AppData.getDayCourses(appData, todayStr) : [];
+    scs.sort((a, b) => a.course.period - b.course.period);
+    const nowMin = d.getHours() * 60 + d.getMinutes();
+
+    let next = null;
+    for (const sc of scs) {
+      const slot = slotByPeriod(sc.course.period);
+      if (!slot) continue;
+      const [sh, sm] = slot.start.split(':').map(Number);
+      if (sh * 60 + sm > nowMin) { next = { sc, slot }; break; }
+    }
+
+    let html = '';
+    if (next) {
+      html += `<div class="next-box"><div class="eyebrow">下一节课</div><strong>${escapeHtml(next.sc.course.class)} · ${escapeHtml(next.sc.course.subject)}</strong><div class="meta">${escapeHtml(next.slot.name)} · ${escapeHtml(next.slot.start)}—${escapeHtml(next.slot.end)}</div></div>`;
+    } else {
+      html += `<div class="next-box"><div class="eyebrow">今日</div><strong>${wd > 5 ? '周末休息' : '暂无后续课程'}</strong><div class="meta">好好休息</div></div>`;
+    }
+    if (scs.length) {
+      scs.forEach(sc => {
+        const slot = slotByPeriod(sc.course.period);
+        const [sh, sm] = slot ? slot.start.split(':').map(Number) : [0, 0];
+        const [eh, em] = slot ? slot.end.split(':').map(Number) : [0, 0];
+        const cls = (eh * 60 + em <= nowMin) ? '' : (sh * 60 + sm <= nowMin ? ' now' : '');
+        html += `<div class="lesson"><time>${escapeHtml(slot ? slot.start : '')}</time><strong>${escapeHtml(sc.course.class)} · ${escapeHtml(sc.course.subject)}</strong><span class="pill${cls}">${cls ? '进行中' : '待上'}</span></div>`;
+      });
+    } else {
+      html += `<div class="empty">${wd > 5 ? '周末无课' : '今天没有课'}</div>`;
+    }
+    body.innerHTML = html;
+  }
+
+  function renderWeek(body) {
+    const ps = periods();
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - (today.getDay() + 6) % 7);
+    const names = ['一', '二', '三', '四', '五'];
+    let html = '<div class="mini-week"><div class="mw-head"></div>';
+    names.forEach(n => html += `<div class="mw-head">周${n}</div>`);
+    ps.forEach((slot, idx) => {
+      html += `<div class="mw-head">${idx + 1}</div>`;
+      for (let wd = 1; wd <= 5; wd++) {
+        const c = appData.courses.find(c => c.weekday === wd && c.period === idx);
+        html += c ? `<div class="mw-course">${escapeHtml(c.class.slice(-2))}</div>` : '<div></div>';
+      }
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  $$('.float-tab').forEach(tab => tab.addEventListener('click', () => {
+    $$('.float-tab').forEach(t => t.classList.toggle('active', t === tab));
+    view = tab.dataset.view;
+    render();
+  }));
+
+  $('#close').addEventListener('click', () => {
+    if (window.__TAURI__) {
+      window.__TAURI__.core.invoke('hide_float_window').catch(() => {});
+    }
+    window.close();
+  });
+
+  // 初始化
+  (async () => {
+    try {
+      appData = await AppData.loadData();
+    } catch (e) {
+      appData = structuredClone(AppData.DEFAULT_DATA);
+    }
+    render();
+    // 定时刷新（每分钟）
+    setInterval(render, 60000);
+  })();
+})();
+</script>
+</body>
+</html>
