@@ -37,6 +37,22 @@ pub fn save_data(state: State<AppState>, data: AppData) -> Result<(), String> {
     store.save(&data).map_err(|e| e.to_string())
 }
 
+/// 弹出系统目录选择对话框，让用户挑选备份目标目录（如 U 盘）。
+/// 返回用户选中的目录路径；用户取消时返回 None。
+#[tauri::command]
+pub async fn pick_backup_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let (tx, rx) = tokio::sync::oneshot::channel::<Option<String>>();
+    app.dialog().file().pick_folder(move |folder| {
+        // Tauri v2 回调返回 FilePath 枚举，转成 PathBuf 再取字符串
+        let value = folder
+            .and_then(|p| p.into_path().ok())
+            .map(|p| p.to_string_lossy().to_string());
+        let _ = tx.send(value);
+    });
+    rx.await.map_err(|e| e.to_string())
+}
+
 /// 导出备份到指定目录（如 U 盘），返回导出的文件路径。
 #[tauri::command]
 pub fn export_backup(state: State<AppState>, target_dir: String) -> Result<String, String> {
@@ -111,4 +127,16 @@ pub fn hide_float_window(app: tauri::AppHandle) {
 pub fn send_reminder(app: tauri::AppHandle, title: String, body: String) {
     use tauri_plugin_notification::NotificationExt;
     let _ = app.notification().builder().title(title).body(body).show();
+}
+
+/// 设置开机自动启动（前端设置开关调用）。
+#[tauri::command]
+pub fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    if enabled {
+        app.autolaunch().enable()
+    } else {
+        app.autolaunch().disable()
+    }
+    .map_err(|e| e.to_string())
 }

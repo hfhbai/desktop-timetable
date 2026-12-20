@@ -114,6 +114,9 @@ pub struct TeacherSchedule {
     pub imported_at: String,
     /// 是否忽略冲突导入
     pub ignore_conflicts: bool,
+    /// 与该老师的临时互换记录（镜像保存，供冲突检查与历史查看）
+    #[serde(default)]
+    pub adjustments: Vec<Adjustment>,
 }
 
 /// 学期定义。
@@ -150,6 +153,9 @@ pub struct Settings {
     pub minimize_to_tray: bool,
     /// 显示桌面悬浮窗
     pub float_window: bool,
+    /// 自动检查更新（当前版本已保存设置，更新服务待接入）
+    #[serde(default)]
+    pub auto_update: bool,
     /// 当前主题（空串 = 默认大地奶茶）
     pub theme: String,
     /// AI 接口配置
@@ -194,6 +200,7 @@ impl Default for Settings {
             auto_start: true,
             minimize_to_tray: true,
             float_window: true,
+            auto_update: false,
             theme: String::new(),
             ai: AiConfig {
                 base_url: String::new(),

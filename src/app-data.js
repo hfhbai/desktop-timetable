@@ -36,10 +36,19 @@
         return checkTeacher(args.teacher);
       case 'teaching_week':
         return teachingWeek(args.term, args.date);
+      case 'pick_backup_dir':
+        // 浏览器降级：无系统目录对话框，返回 null 触发下载分支
+        return null;
       case 'export_backup':
         // 浏览器降级：下载 JSON 文件
         downloadBackup(args.data || await loadData());
         return '已下载备份文件';
+      case 'recognize_schedule':
+        // 浏览器降级：无真实多模态接口，明确告知，不伪造结果
+        throw new Error('浏览器预览模式不支持 AI 识别，请在桌面应用中配置接口后使用');
+      case 'set_autostart':
+        // 浏览器降级：无系统开机启动能力
+        return null;
       default:
         return null;
     }
@@ -91,7 +100,7 @@
           { weekday: 1, period: 0, class: '一年级1班', subject: '数学' },
           { weekday: 1, period: 1, class: '一年级5班', subject: '数学' },
         ],
-        source: 'excel', imported_at: '2026-12-18 16:42', ignore_conflicts: false,
+        source: 'excel', imported_at: '2026-12-18 16:42', ignore_conflicts: false, adjustments: [],
       },
       {
         teacher: '陈老师', subject: '英语', classes: ['一年级2班', '一年级3班'],
@@ -99,7 +108,7 @@
           { weekday: 1, period: 0, class: '一年级2班', subject: '英语' },
           { weekday: 1, period: 1, class: '一年级3班', subject: '英语' },
         ],
-        source: 'ai', imported_at: '2026-12-18 15:18', ignore_conflicts: false,
+        source: 'ai', imported_at: '2026-12-18 15:18', ignore_conflicts: false, adjustments: [],
       },
     ],
     settings: {
@@ -108,6 +117,7 @@
       auto_start: true,
       minimize_to_tray: true,
       float_window: true,
+      auto_update: false,
       theme: '',
       ai: { base_url: '', api_key: '', model: '' },
     },
@@ -192,19 +202,44 @@
     return checkCourses(dayCourses(data, dateStr), dateStr);
   }
 
+  // 把一条调整应用到课程列表（与 Rust apply_adjustment 一致）
+  function applyAdjToCourses(courses, adj, same) {
+    if (adj.kind === 'swap') {
+      if (adj.from) courses = courses.filter(c => !same(c, adj.from));
+      courses.push({ ...adj.to });
+    } else if (adj.kind === 'extra') {
+      courses.push({ ...adj.to });
+    } else if (adj.kind === 'cancel' && adj.from) {
+      courses = courses.filter(c => !same(c, adj.from));
+    }
+    return courses;
+  }
+
   function checkAdjustment(data, adj) {
     const clone = structuredClone(data);
     clone.adjustments = (clone.adjustments || []).filter(a => a.id !== adj.id);
     clone.adjustments.push(adj);
     let conflicts = checkDayConflicts(clone, adj.date);
 
-    // 对照教师课表
+    // 对照教师课表：应用对方当天调整 + 本次互换镜像，避免把对方让出的课误报为冲突
     const d = new Date(adj.date + 'T00:00:00');
     const wd = d.getDay() === 0 ? 7 : d.getDay();
     if (wd <= 5) {
+      const same = (a, b) => a.weekday === b.weekday && a.period === b.period && a.class === b.class;
       (data.teachers || []).forEach(ts => {
-        (ts.courses || []).forEach(tc => {
-          if (tc.weekday === wd && tc.period === adj.to.period && tc.class === adj.to.class) {
+        let effective = (ts.courses || []).filter(c => c.weekday === wd).map(c => ({ ...c }));
+        // 对方当天的有效调整
+        (ts.adjustments || []).forEach(a => {
+          if (a.date !== adj.date || a.status === 'revoked') return;
+          effective = applyAdjToCourses(effective, a, same);
+        });
+        // 本次互换：对方让出 to（从对方课表选的那节）、接手我的原课 from
+        if (adj.kind === 'swap' && adj.other_teacher === ts.teacher) {
+          effective = effective.filter(c => !same(c, adj.to));
+          if (adj.from) effective.push({ ...adj.from });
+        }
+        effective.forEach(tc => {
+          if (tc.period === adj.to.period && tc.class === adj.to.class) {
             conflicts.push({
               kind: 'class_overlap', date: adj.date, weekday: wd, period: tc.period,
               teacher: ts.teacher, class: tc.class,
@@ -251,5 +286,12 @@
     teachingWeek,
     getDayCourses: dayCourses,
     wdCn,
+    // AI 识别：透传图片字节、MIME、AI 配置到后端命令
+    recognizeSchedule: (imageBytes, mime, config) =>
+      invoke('recognize_schedule', { imageBytes: Array.from(imageBytes), mime, config }),
+    // 开机自动启动开关
+    setAutostart: enabled => invoke('set_autostart', { enabled }),
+    // 选择备份目录（返回 null 表示取消或浏览器降级）
+    pickBackupDir: () => invoke('pick_backup_dir'),
   };
 })();

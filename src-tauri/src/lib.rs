@@ -13,6 +13,7 @@ use tauri::{
 };
 
 use commands::AppState;
+use core::reminder::{notification_text, ReminderScheduler};
 use core::storage::Store;
 
 /// 应用主入口。
@@ -39,6 +40,9 @@ pub fn run() {
             // 创建悬浮窗（独立窗口，默认隐藏，通过主窗口按钮显示）
             setup_floating_window(app)?;
 
+            // 启动上课提醒后台调度（进程存活期间持续检查，关窗进托盘后仍提醒）
+            start_reminder_loop(app.handle().clone());
+
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -64,6 +68,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::load_data,
             commands::save_data,
+            commands::pick_backup_dir,
             commands::export_backup,
             commands::check_day_conflicts,
             commands::check_adjustment_conflicts,
@@ -73,6 +78,7 @@ pub fn run() {
             commands::show_float_window,
             commands::hide_float_window,
             commands::send_reminder,
+            commands::set_autostart,
         ])
         .run(tauri::generate_context!())
         .expect("运行桌面课表应用失败");
@@ -101,6 +107,48 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
         })
         .build(app)?;
     Ok(())
+}
+
+/// 启动上课提醒后台调度循环。
+///
+/// 每 30 秒唤醒一次：读取最新数据 → 计算到点事件 → 发送系统通知。
+/// 调度器在进程内保持状态（去重、冷启动抑制补发），跨天自动清理。
+fn start_reminder_loop(app: tauri::AppHandle) {
+    use chrono::Local;
+    use tauri_plugin_notification::NotificationExt;
+
+    tauri::async_runtime::spawn(async move {
+        let mut scheduler = ReminderScheduler::new();
+        let mut ticker = tokio::time::interval(std::time::Duration::from_secs(30));
+        // 首帧立即执行一次（冷启动补发当前课/下一节），之后每 30 秒
+        ticker.tick().await;
+        loop {
+            let now = Local::now();
+            let date = now.date_naive();
+            let time = now.time();
+
+            // 读取当前数据快照（锁的持有范围限制在读取内）
+            let data_snapshot = {
+                let state = app.state::<AppState>();
+                let guard = state.store.lock();
+                let loaded = match guard {
+                    Ok(store) => store.load().ok(),
+                    Err(_) => None,
+                };
+                loaded
+            };
+
+            if let Some(data) = data_snapshot {
+                let due = scheduler.tick(&data, date, time);
+                for event in due {
+                    let (title, body) = notification_text(&event);
+                    let _ = app.notification().builder().title(title).body(body).show();
+                }
+            }
+
+            ticker.tick().await;
+        }
+    });
 }
 
 /// 创建悬浮窗（独立窗口）。

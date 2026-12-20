@@ -40,7 +40,8 @@ cd src-tauri && cargo test --lib
 # 打开 src/index.html 即可，无需构建
 
 # 桌面运行（Linux/macOS 需先装 Tauri 系统依赖）
-cd src-tauri && cargo tauri dev
+# 首次需安装 CLI：npm install -g @tauri-apps/cli@2
+cd src-tauri && npx tauri dev
 ```
 
 ## 构建 Windows 安装包
@@ -48,9 +49,9 @@ cd src-tauri && cargo tauri dev
 在 Windows 机器（或 GitHub Actions）上：
 
 ```bash
-npm install -g @tauri-apps/cli
+npm install -g @tauri-apps/cli@2
 cd src-tauri
-cargo tauri build
+npx tauri build
 ```
 
 产物在 `src-tauri/target/release/bundle/`（NSIS `.exe` + MSI `.msi`）。

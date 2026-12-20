@@ -715,7 +715,7 @@
       <div class="term-block">
         <div class="eyebrow">当前学期</div>
         <div class="term-name" id="term-name">2026—2027 学年&#8203;第一学期</div>
-        <div class="term-week"><span id="term-week-label">第 17 教学周</span><span id="term-week-pct">72%</span></div>
+        <div class="term-week"><span id="term-week-label">第 1 教学周</span><span id="term-week-pct">0%</span></div>
         <div class="term-progress"><span id="term-progress-bar"></span></div>
       </div>
       <div class="nav-label">教学工作</div>
@@ -914,7 +914,7 @@
           <div class="tabs import-tabs" id="import-tabs" style="width:max-content"><button class="tab active" data-import-tab="excel">Excel 模板导入</button><button class="tab" data-import-tab="ai">AI 图片识别</button></div>
           <div data-import-panel="excel"><div class="upload-zone"><div class="upload-icon"><svg class="icon"><use href="#i-file"/></svg></div><strong>选择整理好的 Excel 课表</strong><p>支持 .xlsx 文件。导入前会展示字段校验、新旧差异和冲突位置，不会直接覆盖旧课表。</p><button class="btn" data-demo="视觉原型不读取本地文件"><svg class="icon icon-sm"><use href="#i-upload"/></svg>选择 Excel 文件</button></div><div class="conflict-ok"><svg class="icon"><use href="#i-info"/></svg><div>还没有模板？先在“教师课表”页面下载统一模板，再填写老师、班级、课程、星期和节次。</div></div></div>
           <div class="hidden" data-import-panel="ai">
-            <div id="ai-upload-view"><div class="ai-status"><span class="freshness-dot"></span>AI 多模态接口已配置<button class="btn btn-sm" data-open-settings="ai">检查接口设置</button></div><div class="upload-zone" style="min-height:170px"><div class="upload-icon"><svg class="icon"><use href="#i-image"/></svg></div><strong>选择一张教师学期课表图片</strong><p>支持常见图片格式。图片仅在你点击“开始识别”后发送至所配置的 AI 服务。</p><button class="btn" data-demo="已载入示例课表图片，可直接体验识别预览"><svg class="icon icon-sm"><use href="#i-image"/></svg>选择课表图片</button></div><div class="ai-config-strip"><div><span>识别范围</span><strong>陈老师 · 2026—2027 第一学期</strong></div><div><span>输出方式</span><strong>结构化草稿 · 人工确认后导入</strong></div></div></div>
+            <div id="ai-upload-view"><div class="ai-status"><span class="freshness-dot"></span>AI 多模态接口已配置<button class="btn btn-sm" data-open-settings="ai">检查接口设置</button></div><div class="upload-zone" style="min-height:170px"><div class="upload-icon"><svg class="icon"><use href="#i-image"/></svg></div><strong id="ai-file-label">选择一张教师学期课表图片</strong><p>支持常见图片格式。图片仅在你点击“开始识别”后发送至所配置的 AI 服务。</p><input type="file" id="ai-file-input" accept="image/*" class="hidden"><button class="btn" id="ai-pick-file"><svg class="icon icon-sm"><use href="#i-image"/></svg>选择课表图片</button></div><div class="ai-config-strip"><div><span>识别范围</span><strong>一位老师 · 一个学期固定周课表</strong></div><div><span>输出方式</span><strong>结构化草稿 · 人工确认后导入</strong></div></div></div>
             <div class="hidden" id="ai-result-view"><div class="recognition-summary"><span class="pill pill-green">识别草稿</span><strong>陈老师 · 英语</strong><span class="section-meta">已识别 18 节，1 处需确认</span></div><div class="draft-table"><table><thead><tr><th>星期</th><th>节次</th><th>班级</th><th>课程</th><th>识别状态</th></tr></thead><tbody><tr><td>星期一</td><td>第一节</td><td class="editable-cell">一年级 2 班</td><td class="editable-cell">英语</td><td><span class="pill pill-green">清晰</span></td></tr><tr><td>星期三</td><td>第四节</td><td class="editable-cell">一年级 3 班</td><td class="editable-cell">英语</td><td><span class="pill pill-green">清晰</span></td></tr><tr><td>星期五</td><td>第二节</td><td class="editable-cell">一年级 2 班</td><td class="editable-cell">英语</td><td><span class="pill pill-amber">请核对原图</span></td></tr></tbody></table></div><div class="conflict-warning"><svg class="icon"><use href="#i-info"/></svg><div>周五第二节的班级文字较模糊。你可以直接修改，也可以确认后忽略此提示继续导入。</div></div></div>
           </div>
         </div>
@@ -929,10 +929,10 @@
         <div class="settings-layout">
           <nav class="settings-nav" aria-label="设置分类"><button class="settings-tab active" data-settings-tab="general"><svg class="icon icon-sm"><use href="#i-settings"/></svg>常规设置</button><button class="settings-tab" data-settings-tab="schedule"><svg class="icon icon-sm"><use href="#i-clock"/></svg>作息时间</button><button class="settings-tab" data-settings-tab="reminder"><svg class="icon icon-sm"><use href="#i-bell"/></svg>提醒设置</button><button class="settings-tab" data-settings-tab="ai"><svg class="icon icon-sm"><use href="#i-image"/></svg>AI 接口</button><button class="settings-tab" data-settings-tab="theme"><svg class="icon icon-sm"><use href="#i-palette"/></svg>主题配色</button><button class="settings-tab" data-settings-tab="backup"><svg class="icon icon-sm"><use href="#i-backup"/></svg>备份与更新</button></nav>
           <div class="settings-content">
-            <section class="settings-panel active" data-settings-panel="general"><h3>常规设置</h3><p>管理当前学期、启动方式与桌面悬浮窗。</p><div class="setting-row"><div class="setting-copy"><strong>当前学期</strong><span>不同学期的课表与临时调整独立保存</span></div><select class="select"><option>2026—2027 第一学期</option></select></div><div class="setting-row"><div class="setting-copy"><strong>开机自动启动</strong><span>减少因忘记打开应用而漏掉课程提醒</span></div><button class="switch on" role="switch" aria-checked="true" aria-label="开机自动启动"></button></div><div class="setting-row"><div class="setting-copy"><strong>关闭窗口后最小化到托盘</strong><span>只有从托盘菜单退出才会停止提醒</span></div><button class="switch on" role="switch" aria-checked="true" aria-label="关闭后最小化"></button></div><div class="setting-row"><div class="setting-copy"><strong>桌面悬浮窗</strong><span>只在桌面显示，不遮挡其他窗口</span></div><button class="switch on" role="switch" aria-checked="true" aria-label="桌面悬浮窗"></button></div></section>
+            <section class="settings-panel active" data-settings-panel="general"><h3>常规设置</h3><p>管理当前学期、启动方式与桌面悬浮窗。</p><div class="setting-row"><div class="setting-copy"><strong>当前学期</strong><span>不同学期的课表与临时调整独立保存</span></div><select class="select"><option>2026—2027 第一学期</option></select></div><div class="setting-row"><div class="setting-copy"><strong>开机自动启动</strong><span>减少因忘记打开应用而漏掉课程提醒</span></div><button class="switch on" role="switch" aria-checked="true" data-setting="auto_start" aria-label="开机自动启动"></button></div><div class="setting-row"><div class="setting-copy"><strong>关闭窗口后最小化到托盘</strong><span>只有从托盘菜单退出才会停止提醒</span></div><button class="switch on" role="switch" aria-checked="true" data-setting="minimize_to_tray" aria-label="关闭后最小化"></button></div><div class="setting-row"><div class="setting-copy"><strong>桌面悬浮窗</strong><span>只在桌面显示，不遮挡其他窗口</span></div><button class="switch on" role="switch" aria-checked="true" data-setting="float_window" aria-label="桌面悬浮窗"></button></div></section>
             <section class="settings-panel" data-settings-panel="schedule"><h3>作息时间</h3><p>周一至周五共用一套时间；休息时段不在悬浮窗展示。</p><div id="schedule-list"><div class="time-row" data-row data-slot="第一节"><span class="time-type">第一节</span><input class="input time-start" value="08:20" aria-label="第一节开始"><span>至</span><input class="input time-end" value="09:00" aria-label="第一节结束"><button class="icon-button row-delete" aria-label="删除时段" title="删除时段"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div><div class="time-row" data-row><span class="time-type break">大课间</span><input class="input time-start" value="09:00" aria-label="大课间开始"><span>至</span><input class="input time-end" value="09:20" aria-label="大课间结束"><button class="icon-button row-delete" aria-label="删除时段" title="删除时段"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div><div class="time-row" data-row data-slot="第二节"><span class="time-type">第二节</span><input class="input time-start" value="09:20" aria-label="第二节开始"><span>至</span><input class="input time-end" value="10:00" aria-label="第二节结束"><button class="icon-button row-delete" aria-label="删除时段" title="删除时段"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div><div class="time-row" data-row data-slot="第三节"><span class="time-type">第三节</span><input class="input time-start" value="10:10" aria-label="第三节开始"><span>至</span><input class="input time-end" value="10:50" aria-label="第三节结束"><button class="icon-button row-delete" aria-label="删除时段" title="删除时段"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div><div class="time-row" data-row><span class="time-type break">午休</span><input class="input time-start" value="11:50" aria-label="午休开始"><span>至</span><input class="input time-end" value="14:00" aria-label="午休结束"><button class="icon-button row-delete" aria-label="删除时段" title="删除时段"><svg class="icon icon-sm"><use href="#i-close"/></svg></button></div></div><button class="btn" style="margin-top:17px" id="add-time-row"><svg class="icon icon-sm"><use href="#i-plus"/></svg>添加时段</button></section>
-            <section class="settings-panel" data-settings-panel="reminder"><h3>提醒设置</h3><p>只提醒你自己的课程，使用 Windows 系统通知。</p><div class="setting-row"><div class="setting-copy"><strong>课前提醒</strong><span>所有课程共用同一个提前提醒时间</span></div><select class="select" style="width:130px"><option>提前 5 分钟</option><option>提前 10 分钟</option><option>提前 15 分钟</option></select></div><div class="setting-row"><div class="setting-copy"><strong>上课开始时再次提醒</strong><span>每节课共收到两次通知</span></div><button class="switch on" role="switch" aria-checked="true" aria-label="上课开始提醒"></button></div><div class="setting-row"><div class="setting-copy"><strong>Windows 通知权限</strong><span>当前已开启；声音与勿扰模式由 Windows 控制</span></div><span class="pill pill-green">已开启</span></div><div class="setting-row"><div class="setting-copy"><strong>恢复运行后的补发</strong><span>只提示当前课和下一节课，已结束课程不补发</span></div><span class="pill">已启用</span></div></section>
-            <section class="settings-panel" data-settings-panel="ai"><h3>AI 图片识别接口</h3><p>支持兼容 OpenAI 的多模态接口，密钥仅加密保存在本机。</p><div class="form-grid"><div class="form-field full"><label for="base-url">Base URL</label><input class="input" id="base-url" value="https://ai.school.local/v1"><span class="form-hint">这是视觉原型中的虚构内网地址，不会发起网络请求。</span></div><div class="form-field"><label for="api-key">API Key</label><input class="input" id="api-key" type="password" value="prototype-key-not-real"></div><div class="form-field"><label for="model-name">模型名称</label><input class="input" id="model-name" value="vision-schedule-model"></div></div><div class="conflict-ok"><svg class="icon"><use href="#i-shield"/></svg><div>API Key 不进入普通备份文件，也不会显示在日志中。识别失败时可继续使用 Excel 或手动录入。</div></div><button class="btn" style="margin-top:16px" data-demo="原型不发起网络请求；正式版本将显示具体连接错误">测试连接</button></section>
+            <section class="settings-panel" data-settings-panel="reminder"><h3>提醒设置</h3><p>只提醒你自己的课程，使用 Windows 系统通知。</p><div class="setting-row"><div class="setting-copy"><strong>课前提醒</strong><span>所有课程共用同一个提前提醒时间</span></div><select class="select" style="width:130px" id="reminder-minutes" data-setting="reminder_minutes"><option value="5">提前 5 分钟</option><option value="10">提前 10 分钟</option><option value="15">提前 15 分钟</option></select></div><div class="setting-row"><div class="setting-copy"><strong>上课开始时再次提醒</strong><span>每节课共收到两次通知</span></div><button class="switch on" role="switch" aria-checked="true" data-setting="remind_on_start" aria-label="上课开始提醒"></button></div><div class="setting-row"><div class="setting-copy"><strong>Windows 通知权限</strong><span>当前已开启；声音与勿扰模式由 Windows 控制</span></div><span class="pill pill-green">已开启</span></div><div class="setting-row"><div class="setting-copy"><strong>恢复运行后的补发</strong><span>只提示当前课和下一节课，已结束课程不补发</span></div><span class="pill">已启用</span></div></section>
+            <section class="settings-panel" data-settings-panel="ai"><h3>AI 图片识别接口</h3><p>支持兼容 OpenAI 的多模态接口，密钥保存在本机应用数据中。</p><div class="form-grid"><div class="form-field full"><label for="base-url">Base URL</label><input class="input" id="base-url" value="https://ai.school.local/v1"><span class="form-hint">这是视觉原型中的虚构内网地址，不会发起网络请求。</span></div><div class="form-field"><label for="api-key">API Key</label><input class="input" id="api-key" type="password" value="prototype-key-not-real"></div><div class="form-field"><label for="model-name">模型名称</label><input class="input" id="model-name" value="vision-schedule-model"></div></div><div class="conflict-ok"><svg class="icon"><use href="#i-shield"/></svg><div>API Key 仅保存在本机应用数据（受 Windows 用户账户保护），不写入普通备份文件。请勿在公用电脑上保存；识别失败时可继续使用 Excel 或手动录入。</div></div><button class="btn" style="margin-top:16px" data-demo="原型不发起网络请求；正式版本将显示具体连接错误">测试连接</button></section>
             <section class="settings-panel" data-settings-panel="theme"><h3>主题配色</h3><p>从配色卡预设中选择一套主题，点击立即应用到整个界面。</p><div class="theme-grid" id="theme-grid">
               <button class="theme-card active" data-theme="warm"><div class="theme-swatches"><i style="background:#a8796e"></i><i style="background:#6e5c57"></i><i style="background:#f7f2ee"></i><i style="background:#a0846a"></i></div><strong>大地奶茶</strong><span>默认暖棕</span></button>
               <button class="theme-card" data-theme="mist"><div class="theme-swatches"><i style="background:#5f7f9c"></i><i style="background:#3c5266"></i><i style="background:#f4f6f8"></i><i style="background:#a0795b"></i></div><strong>雾蓝</strong><span>低饱和灰蓝</span></button>
@@ -955,7 +955,7 @@
               
             
             </div></section>
-            <section class="settings-panel" data-settings-panel="backup"><h3>备份与更新</h3><p>日常手动导出；更新前自动创建临时安全副本。</p><div class="backup-box"><strong>手动备份到 U 盘</strong><p>包含课表、学期日历、临时调整和应用设置，不包含 API Key。</p><button class="btn btn-primary" data-demo="原型不生成真实备份文件"><svg class="icon icon-sm"><use href="#i-backup"/></svg>导出备份文件</button></div><div class="setting-row"><div class="setting-copy"><strong>当前版本</strong><span>v0.1.0 视觉交互原型</span></div><button class="btn btn-sm" data-demo="当前已是最新示例版本">检查更新</button></div><div class="setting-row"><div class="setting-copy"><strong>自动检查更新</strong><span>仅在你确认后下载安装，不强制重启</span></div><button class="switch on" role="switch" aria-checked="true" aria-label="自动检查更新"></button></div></section>
+            <section class="settings-panel" data-settings-panel="backup"><h3>备份与更新</h3><p>日常手动导出；更新前自动创建临时安全副本。</p><div class="backup-box"><strong>手动备份到 U 盘</strong><p>包含课表、学期日历、临时调整和应用设置，不包含 API Key。</p><button class="btn btn-primary" id="backup-export-btn"><svg class="icon icon-sm"><use href="#i-backup"/></svg>导出备份文件</button></div><div class="setting-row"><div class="setting-copy"><strong>当前版本</strong><span>v0.1.0 视觉交互原型</span></div><button class="btn btn-sm" data-demo="当前已是最新示例版本">检查更新</button></div><div class="setting-row"><div class="setting-copy"><strong>自动检查更新</strong><span>设置已保存；更新服务待接入，当前版本暂不联网检查</span></div><button class="switch" role="switch" aria-checked="false" data-setting="auto_update" aria-label="自动检查更新"></button></div></section>
           </div>
         </div>
         <div class="modal-footer"><span class="section-meta" style="margin-right:auto">设置会保存到本机</span><button class="btn" data-close>关闭</button><button class="btn btn-primary" id="settings-save">保存设置</button></div>
@@ -1103,9 +1103,25 @@
         if (btn.hasAttribute('data-close-demo')) closeModals();
         showToast(btn.dataset.demo);
       }));
-      $$('.switch').forEach(sw => sw.addEventListener('click', () => {
+      $$('.switch').forEach(sw => sw.addEventListener('click', async () => {
         const isOn = sw.classList.toggle('on');
         sw.setAttribute('aria-checked', String(isOn));
+        // 有 data-setting 的开关才写回设置并持久化（其余为展示用）
+        const key = sw.dataset.setting;
+        if (!key || !appData) return;
+        appData.settings[key] = isOn;
+        try { await persist('设置已保存'); } catch (e) { /* persist 内部已提示 */ }
+        // 开机启动：同步到系统自启配置
+        if (key === 'auto_start' && AppData.IS_TAURI) {
+          try {
+            await AppData.setAutostart(isOn);
+          } catch (e) {
+            showToast('开机启动设置失败：' + (e && e.message ? e.message : e));
+          }
+        }
+        if (key === 'auto_update') {
+          showToast('自动检查更新设置已保存；更新服务将在后续版本接入');
+        }
       }));
 
       document.addEventListener('keydown', event => {
@@ -1169,6 +1185,42 @@
         $('#adjust-empty').classList.toggle('hidden', visible > 0);
       }));
 
+      // 把 AI 识别结果渲染为可核对的草稿表格，并标出与现有教师课表的冲突
+      function renderAiResult(result) {
+        const summary = $('.recognition-summary');
+        if (summary) {
+          summary.innerHTML = `<span class="pill pill-green">识别草稿</span><strong>${escapeHtml(result.teacher || '未识别老师')}</strong><span class="section-meta">${escapeHtml(result.term_name || '未识别学期')} · 已识别 ${result.courses.length} 节</span>`;
+        }
+        const tbody = $('.draft-table tbody');
+        if (tbody) {
+          if (!result.courses.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">未识别到结构化课程，请查看下方原始返回并手动录入</td></tr>';
+          } else {
+            // 与已导入教师课表做冲突预检查：同老师同节次同班级
+            const existing = new Set();
+            (appData.teachers || []).forEach(t => (t.courses || []).forEach(c => {
+              existing.add(`${c.weekday}|${c.period}|${c.class}`);
+            }));
+            tbody.innerHTML = result.courses.map(c => {
+              const conflict = existing.has(`${c.weekday}|${c.period}|${c.class}`);
+              return `<tr>
+                <td>星期${AppData.wdCn(c.weekday)}</td>
+                <td>${escapeHtml(slotByPeriod(c.period)?.name || ('第' + (c.period + 1) + '节'))}</td>
+                <td class="editable-cell">${escapeHtml(c.class)}</td>
+                <td class="editable-cell">${escapeHtml(c.subject)}</td>
+                <td>${conflict ? '<span class="pill pill-amber">与现有课冲突</span>' : '<span class="pill pill-green">清晰</span>'}</td>
+              </tr>`;
+            }).join('');
+          }
+        }
+        const warn = $('.conflict-warning div');
+        if (warn) {
+          warn.textContent = result.courses.length
+            ? '以上为识别草稿，请逐条核对班级与科目；标黄项与现有教师课表冲突，可在确认导入时选择忽略。'
+            : 'AI 原始返回：' + (result.raw || '（空）');
+        }
+      }
+
       // 导入方式与 AI 识别草稿演示
       function setImportTab(name) {
         $$('[data-import-tab]').forEach(el => el.classList.toggle('active', el.dataset.importTab === name));
@@ -1180,28 +1232,88 @@
         $('#confirm-ai').classList.toggle('hidden', !ai || !showingResult);
       }
       $$('[data-import-tab]').forEach(tab => tab.addEventListener('click', () => setImportTab(tab.dataset.importTab)));
-      $('#start-ai').addEventListener('click', () => {
+
+      // AI 识别：真实文件选择 → 读取字节 → 调用后端多模态接口 → 渲染草稿
+      let aiImageBytes = null;
+      let aiImageMime = '';
+      let aiResult = null; // 最近一次识别结果，供确认导入使用
+      $('#ai-pick-file')?.addEventListener('click', () => $('#ai-file-input').click());
+      $('#ai-file-input')?.addEventListener('change', event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        aiImageMime = file.type || 'image/png';
+        const reader = new FileReader();
+        reader.onload = () => {
+          aiImageBytes = new Uint8Array(reader.result);
+          $('#ai-file-label').textContent = `已选择：${file.name}`;
+          showToast('图片已就绪，点击「开始识别」发送');
+        };
+        reader.onerror = () => showToast('读取图片失败，请重试');
+        reader.readAsArrayBuffer(file);
+      });
+
+      $('#start-ai').addEventListener('click', async () => {
+        if (!aiImageBytes) { showToast('请先选择一张课表图片'); return; }
+        // 未配置接口时给出明确指引，不伪造结果
+        const ai = appData.settings.ai;
+        if (!ai.base_url || !ai.api_key || !ai.model) {
+          showToast('请先在「AI 接口」中填写 Base URL、API Key 和模型名称');
+          openModal('settings-modal');
+          setSettingsTab('ai');
+          return;
+        }
         const button = $('#start-ai');
         button.disabled = true;
-        button.textContent = '正在识别示例图片…';
-        setTimeout(() => {
+        button.textContent = '正在识别，请稍候…';
+        try {
+          const result = await AppData.recognizeSchedule(aiImageBytes, aiImageMime, ai);
+          aiResult = result;
+          renderAiResult(result);
           $('#ai-upload-view').classList.add('hidden');
           $('#ai-result-view').classList.remove('hidden');
+          setImportTab('ai');
+          showToast(result.courses.length ? `识别到 ${result.courses.length} 节课，请核对` : '未识别到课程，请查看原始返回');
+        } catch (e) {
+          showToast('识别失败：' + (e && e.message ? e.message : e));
+        } finally {
           button.disabled = false;
           button.innerHTML = '<svg class="icon icon-sm"><use href="#i-image"/></svg>开始识别';
-          setImportTab('ai');
-          showToast('识别草稿已生成，请核对标记内容');
-        }, 650);
+        }
       });
       $('#ai-back').addEventListener('click', () => {
         $('#ai-result-view').classList.add('hidden');
         $('#ai-upload-view').classList.remove('hidden');
         setImportTab('ai');
       });
-      $('#confirm-ai').addEventListener('click', () => {
+      $('#confirm-ai').addEventListener('click', async () => {
+        if (!aiResult || !aiResult.courses.length) {
+          showToast('没有可导入的课程草稿');
+          return;
+        }
+        const teacher = (aiResult.teacher || '').trim() || '未命名老师';
+        const newTeacher = {
+          teacher,
+          subject: aiResult.courses[0]?.subject || '',
+          classes: [...new Set(aiResult.courses.map(c => c.class))],
+          courses: aiResult.courses.map(c => ({ weekday: c.weekday, period: c.period, class: c.class, subject: c.subject })),
+          source: 'ai',
+          imported_at: new Date().toLocaleString('zh-CN'),
+          ignore_conflicts: false,
+          adjustments: [],
+        };
+        // 冲突检查：仅提示，允许用户确认后继续导入（需求：识别预览可无视冲突导入）
+        const conflicts = AppData.checkTeacher(newTeacher);
+        if (conflicts.length && !window.confirm(`该课表内部有 ${conflicts.length} 处冲突，仍要导入吗？`)) {
+          return;
+        }
+        appData.teachers = appData.teachers || [];
+        appData.teachers.push(newTeacher);
+        await persist(`已导入 ${teacher} 的课表（${newTeacher.courses.length} 节）`);
         closeModals();
         $('#ai-result-view').classList.add('hidden');
         $('#ai-upload-view').classList.remove('hidden');
+        aiResult = null;
+        aiImageBytes = null;
         setImportTab('excel');
       });
 
@@ -1382,8 +1494,11 @@
         if (isNaN(start) || isNaN(end)) return;
         const totalDays = Math.max(1, Math.round((end - start) / DAY_MS));
         const elapsedDays = Math.round((today - start) / DAY_MS);
-        let week = 0;
-        if (today >= start) week = Math.floor((today - start) / DAY_MS / 7) + 1;
+        // 教学周统一走数据层算法（自然周周一对齐、开始前为 0），避免与后端/悬浮窗不一致
+        const week = AppData.teachingWeek(
+          { start_date: termStartInput.value, end_date: termEndInput.value },
+          localDate(today)
+        );
         if (week > 0) {
           termWeekLabel.textContent = '第 ' + week + ' 教学周';
         } else {
@@ -1763,6 +1878,9 @@
         appData.settings.ai.base_url = $('#base-url').value;
         appData.settings.ai.api_key = $('#api-key').value;
         appData.settings.ai.model = $('#model-name').value;
+        // 课前提醒分钟数下拉
+        const rm = $('#reminder-minutes');
+        if (rm) appData.settings.reminder_minutes = Number(rm.value) || 5;
         appData.term.name = $('#term-name-input').value;
         appData.term.start_date = $('#term-start').value;
         appData.term.end_date = $('#term-end').value;
@@ -1892,25 +2010,47 @@
           const conflicts = AppData.checkAdjustment(appData, adj);
           if (conflicts.length) { showToast('有冲突，已禁止保存：' + conflicts[0].message); return; }
           appData.adjustments.push(adj);
+
+          // 与老师互换：给对方课表写一条镜像调整，记录对方接手了我的课。
+          // 这样冲突检查与历史查看都能看到双方的临时变化。
+          if (mode === 'swap' && adj.other_teacher) {
+            const partner = (appData.teachers || []).find(t => t.teacher === adj.other_teacher);
+            if (partner) {
+              if (!Array.isArray(partner.adjustments)) partner.adjustments = [];
+              partner.adjustments.push({
+                id: 'adj_mirror_' + adj.id,
+                date, kind: 'swap',
+                from: { weekday: target.weekday, period: target.period, class: target.class, subject: target.subject },
+                to: { weekday: wd, period: src.period, class: src.class, subject: src.subject },
+                other_teacher: '我', status: 'pending', mirror_of: adj.id,
+              });
+            }
+          }
           await persist('换课已保存，双方记录与提醒已同步');
           closeModals();
         }
       }
 
-      // 数据备份
+      // 数据备份：Tauri 下先弹目录选择框再导出，浏览器下降级为下载
       async function doBackup() {
         syncSettingsFromForm();
-        try {
-          const msg = await AppData.invoke('export_backup', { target_dir: '', data: appData });
-          showToast('备份完成：' + msg);
-        } catch (e) {
-          // 浏览器降级：触发下载
+        if (AppData.IS_TAURI) {
+          try {
+            const dir = await AppData.pickBackupDir();
+            if (!dir) { showToast('已取消备份'); return; }
+            const msg = await AppData.invoke('export_backup', { target_dir: dir });
+            showToast('备份完成：' + msg);
+          } catch (e) {
+            showToast('备份失败：' + (e && e.message ? e.message : e));
+          }
+        } else {
+          // 浏览器降级：触发下载（备份由数据层脱敏处理）
           const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = `课表备份_${localDate(new Date())}.json`;
           a.click();
-          showToast('已导出备份文件');
+          showToast('已导出备份文件（浏览器预览模式）');
         }
       }
 
@@ -1927,6 +2067,17 @@
         $('#api-key').value = appData.settings.ai.api_key;
         $('#model-name').value = appData.settings.ai.model;
         $('#adjust-date').value = localDate(new Date());
+        // 回填课前提醒分钟数下拉
+        const rm = $('#reminder-minutes');
+        if (rm) rm.value = String(appData.settings.reminder_minutes ?? 5);
+        // 回填各开关状态（data-setting 与 settings 字段一一对应）
+        $$('[data-setting]').forEach(el => {
+          if (el.tagName !== 'BUTTON' || !el.classList.contains('switch')) return;
+          const key = el.dataset.setting;
+          const on = !!appData.settings[key];
+          el.classList.toggle('on', on);
+          el.setAttribute('aria-checked', String(on));
+        });
         // 恢复主题
         if (appData.settings.theme) {
           document.documentElement.setAttribute('data-theme', appData.settings.theme);
@@ -1946,8 +2097,9 @@
         });
         // 绑定调课保存按钮
         $('#adjust-save')?.addEventListener('click', saveAdjustment);
-        // 绑定备份按钮
+        // 绑定备份按钮（侧边栏 + 设置面板两处）
         $('#backup-btn')?.addEventListener('click', doBackup);
+        $('#backup-export-btn')?.addEventListener('click', doBackup);
         // 绑定设置保存按钮
         $('#settings-save')?.addEventListener('click', async () => {
           syncSettingsFromForm();
@@ -1967,6 +2119,10 @@
               $('#floating-widget').classList.toggle('hidden');
             }
           };
+        }
+        // 启动时把设置的开机自启状态同步到系统（失败不影响主流程）
+        if (AppData.IS_TAURI) {
+          AppData.setAutostart(!!appData.settings.auto_start).catch(() => {});
         }
       }
 

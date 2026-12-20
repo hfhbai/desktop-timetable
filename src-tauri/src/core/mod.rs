@@ -6,3 +6,4 @@ pub mod schedule;
 pub mod storage;
 pub mod term;
 pub mod ai;
+pub mod reminder;

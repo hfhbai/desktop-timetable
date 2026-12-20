@@ -151,12 +151,34 @@ pub fn check_conflicts(
         }
     }
 
-    // 去重（同一冲突可能同时命中老师+班级，但保留更具体的那条即可；这里按 message 去重）
+    // 按完整身份字段排序与去重：同一老师/班级在同一时间槽的多条重复才合并，
+    // 不同班级、不同老师、不同日期的冲突必须各自保留（旧版按 message 去重会丢失班级粒度）。
     conflicts.sort_by(|a, b| {
-        (a.weekday, a.period, a.kind.label(), a.class.as_str())
-            .cmp(&(b.weekday, b.period, b.kind.label(), b.class.as_str()))
+        (
+            a.date.as_deref().unwrap_or(""),
+            a.weekday,
+            a.period,
+            a.kind.label(),
+            a.teacher.as_str(),
+            a.class.as_str(),
+        )
+            .cmp(&(
+                b.date.as_deref().unwrap_or(""),
+                b.weekday,
+                b.period,
+                b.kind.label(),
+                b.teacher.as_str(),
+                b.class.as_str(),
+            ))
     });
-    conflicts.dedup_by(|a, b| a.message == b.message);
+    conflicts.dedup_by(|a, b| {
+        a.kind == b.kind
+            && a.date == b.date
+            && a.weekday == b.weekday
+            && a.period == b.period
+            && a.teacher == b.teacher
+            && a.class == b.class
+    });
     conflicts
 }
 
@@ -263,14 +285,46 @@ pub fn check_adjustment(
 
     let mut conflicts = check_day(&clone, date);
 
-    // 对照教师课表：目标节次/班级是否与其他老师的课冲突
+    // 对照教师课表：目标节次/班级是否与其他老师的课冲突。
+    // 关键：先把对方课表应用到该日期的状态——包括已记录的临时互换，
+    // 以及本次调整本身（若对方正是换课对象，其让出的那节课不应算冲突）。
     let wd = match weekday_of(&date) {
         Some(w) => w,
         None => return conflicts,
     };
+    let date_str = date.format("%Y-%m-%d").to_string();
     for ts in reference_teachers {
-        for tc in &ts.courses {
-            if tc.weekday == wd && tc.period == adjustment.to.period && tc.class == adjustment.to.class {
+        // 对方在该日期调整后的课程（固定课 + 已生效的临时调整）
+        let mut effective: Vec<Course> = ts
+            .courses
+            .iter()
+            .filter(|c| c.weekday == wd)
+            .cloned()
+            .collect();
+        for adj in ts
+            .adjustments
+            .iter()
+            .filter(|a| a.date == date_str && a.status != AdjustmentStatus::Revoked)
+        {
+            apply_adjustment(&mut effective, adj);
+        }
+        // 本次互换：若对方就是换课对象，把对方让出的课移除、加入我方原课（镜像）。
+        // to 是从对方课表选出的那节课（对方让出），from 是我方原课（对方接手）。
+        if adjustment.kind == AdjustmentKind::Swap
+            && adjustment.other_teacher.as_deref() == Some(ts.teacher.as_str())
+        {
+            effective.retain(|c| {
+                !(c.weekday == adjustment.to.weekday
+                    && c.period == adjustment.to.period
+                    && c.class == adjustment.to.class)
+            });
+            if let Some(from) = &adjustment.from {
+                effective.push(from.clone());
+            }
+        }
+
+        for tc in &effective {
+            if tc.period == adjustment.to.period && tc.class == adjustment.to.class {
                 conflicts.push(Conflict {
                     kind: ConflictKind::ClassOverlap,
                     date: Some(adjustment.date.clone()),
@@ -290,6 +344,32 @@ pub fn check_adjustment(
     }
 
     conflicts
+}
+
+/// 把一条调整应用到课程列表（与 day_courses 同样的规则）。
+fn apply_adjustment(courses: &mut Vec<Course>, adj: &Adjustment) {
+    match adj.kind {
+        AdjustmentKind::Swap => {
+            if let Some(from) = &adj.from {
+                courses.retain(|c| {
+                    !(c.weekday == from.weekday
+                        && c.period == from.period
+                        && c.class == from.class)
+                });
+            }
+            courses.push(adj.to.clone());
+        }
+        AdjustmentKind::Extra => courses.push(adj.to.clone()),
+        AdjustmentKind::Cancel => {
+            if let Some(from) = &adj.from {
+                courses.retain(|c| {
+                    !(c.weekday == from.weekday
+                        && c.period == from.period
+                        && c.class == from.class)
+                });
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -390,5 +470,82 @@ mod tests {
     fn default_slots_smoke() {
         let data = AppData::default();
         assert_eq!(data.slots.iter().filter(|s| s.kind == SlotKind::Period).count(), 6);
+    }
+
+    #[test]
+    fn teacher_overlap_keeps_each_class() {
+        // P1-6：同一老师同一节撞两个班，两条冲突都要保留（旧版按 message 去重会丢一条）
+        let cs = vec![
+            ScheduledCourse::mine(course(1, 0, "一1班", "语文")),
+            ScheduledCourse::mine(course(1, 0, "一2班", "语文")),
+            ScheduledCourse::mine(course(1, 0, "一3班", "语文")),
+        ];
+        let conflicts = check_conflicts(&cs, None);
+        let overlaps: Vec<_> = conflicts
+            .iter()
+            .filter(|c| c.kind == ConflictKind::TeacherOverlap)
+            .collect();
+        assert_eq!(overlaps.len(), 3, "三个班应产生三条老师撞课冲突");
+        assert_eq!(
+            overlaps.iter().map(|c| c.class.as_str()).collect::<std::collections::HashSet<_>>().len(),
+            3,
+            "三条冲突应覆盖三个不同班级"
+        );
+    }
+
+    #[test]
+    fn swap_with_partner_no_false_conflict() {
+        // P1-5：与李老师互换——我方原课(周一1节一1班语文) ↔ 李老师的课(周一3节一5班数学)。
+        // 目标节次正是李老师的课，若不考虑互换会误报班级撞课。
+        let mut data = AppData::default();
+        data.courses = vec![course(1, 0, "一1班", "语文")];
+        let li = TeacherSchedule {
+            teacher: "李老师".into(),
+            subject: "数学".into(),
+            classes: vec!["一5班".into()],
+            courses: vec![course(1, 2, "一5班", "数学")],
+            source: super::super::model::ImportSource::Excel,
+            imported_at: "2026-01-01".into(),
+            ignore_conflicts: false,
+            adjustments: vec![],
+        };
+        let adj = Adjustment {
+            id: "swap1".into(),
+            date: "2026-09-07".into(), // 周一
+            kind: AdjustmentKind::Swap,
+            from: Some(course(1, 0, "一1班", "语文")),
+            to: course(1, 2, "一5班", "数学"),
+            other_teacher: Some("李老师".into()),
+            status: AdjustmentStatus::Active,
+        };
+        let conflicts = check_adjustment(&data, &adj, &[li]);
+        assert!(conflicts.is_empty(), "互换让出的课不应算冲突，实际：{:?}", conflicts);
+    }
+
+    #[test]
+    fn swap_still_conflicts_with_other_teacher() {
+        // 互换对象已让出课，但另一位老师在同一节次同班有课，仍应报冲突
+        let mut data = AppData::default();
+        data.courses = vec![course(1, 0, "一1班", "语文")];
+        let li = TeacherSchedule {
+            teacher: "李老师".into(), subject: "数学".into(), classes: vec!["一5班".into()],
+            courses: vec![course(1, 2, "一5班", "数学")],
+            source: super::super::model::ImportSource::Excel, imported_at: "2026-01-01".into(),
+            ignore_conflicts: false, adjustments: vec![],
+        };
+        let chen = TeacherSchedule {
+            teacher: "陈老师".into(), subject: "英语".into(), classes: vec!["一5班".into()],
+            courses: vec![course(1, 2, "一5班", "英语")],
+            source: super::super::model::ImportSource::Excel, imported_at: "2026-01-01".into(),
+            ignore_conflicts: false, adjustments: vec![],
+        };
+        let adj = Adjustment {
+            id: "swap2".into(), date: "2026-09-07".into(), kind: AdjustmentKind::Swap,
+            from: Some(course(1, 0, "一1班", "语文")),
+            to: course(1, 2, "一5班", "数学"),
+            other_teacher: Some("李老师".into()), status: AdjustmentStatus::Active,
+        };
+        let conflicts = check_adjustment(&data, &adj, &[li, chen]);
+        assert!(conflicts.iter().any(|c| c.teacher == "陈老师"), "其他老师的撞课仍应报出");
     }
 }
