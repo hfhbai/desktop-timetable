@@ -1,3 +1,4 @@
+# ci: 配置 Windows 安装包自动构建工作流
 name: Build Windows
 
 # 在 Windows runner 上构建 Tauri 桌面应用，产出 NSIS + MSI 安装包
