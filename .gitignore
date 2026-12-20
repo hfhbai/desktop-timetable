@@ -1,3 +1,4 @@
+# chore: 配置 Git 忽略规则，排除构建产物与凭证
 # Rust / Tauri 构建产物
 src-tauri/target/
 src-tauri/gen/
